@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Budget Planner — monthly plan vs actual</title>
+<meta name="description" content="Plan your month in OMR, AED, SAR or any currency: income, a budget for each category, spending as it happens, what is left, and the 50/30/20 guide. Private, offline, free.">
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<header class="top"><h1>Budget Planner</h1><p>Plan the month, track the spending</p></header>
+<main>
+<section class="card">
+  <div class="row"><label class="field">Month<input id="month" type="month"></label><label class="field">Currency<select id="cur"></select></label><button type="button" id="copy">Copy plan from last month</button></div>
+  <div class="big" id="big"></div>
+  <p class="note" id="guide"></p>
+</section>
+<section class="card"><h2>Income</h2><div id="income"></div><form id="incf" class="row"><input id="incName" placeholder="Salary" aria-label="Income name"><input id="incAmt" placeholder="Amount" inputmode="decimal" aria-label="Income amount"><button type="submit">Add income</button></form></section>
+<section class="card"><h2>Spending</h2>
+  <form id="txf" class="row"><input id="txDate" type="date" aria-label="Date"><select id="txCat" aria-label="Category"></select><input id="txAmt" placeholder="Amount" inputmode="decimal" aria-label="Amount"><input id="txNote" placeholder="Note (optional)" aria-label="Note" maxlength="80"><button class="primary" type="submit">Add spending</button></form>
+  <p id="txMsg" class="note" aria-live="polite"></p>
+  <ul id="txList"></ul>
+</section>
+<section class="card"><h2>Budget by category</h2>
+  <table class="cats"><thead><tr><th>Category</th><th>Type</th><th>Plan</th><th>Spent</th><th>Left</th><th></th></tr></thead><tbody id="cats"></tbody></table>
+  <form id="catf" class="row"><input id="catName" placeholder="New category" aria-label="New category" maxlength="40"><select id="catGroup" aria-label="Type"><option value="needs">Need</option><option value="wants">Want</option><option value="savings">Saving</option></select><button type="submit">Add category</button></form>
+</section>
+<section class="card"><h2>Backup</h2><div class="row"><button type="button" id="csv">Download this month (CSV)</button><button type="button" id="json">Download backup</button><label class="btn">Restore<input type="file" id="restore" accept=".json" hidden></label></div><p class="note" id="bmsg"></p></section>
+</main>
+<footer class="note">Built by Faijas Thacharakkal · <a href="https://github.com/itsmefaijas/budget-planner">Source on GitHub</a> · MIT · Your money data stays in this browser.</footer>
+<script src="budget.js"></script><script src="app.js"></script>
+</body></html>

@@ -1,0 +1,1 @@
+{ "name": "budget-planner", "version": "1.0.0", "private": true, "description": "Monthly budget planner: plan vs actual by category, Gulf currencies", "scripts": { "test": "node --test" }, "author": "Faijas Thacharakkal", "license": "MIT" }
