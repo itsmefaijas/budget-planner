@@ -20,3 +20,24 @@ test('rule, months, copy, csv', () => {
   const a = B.newMonth(); a.cats[0].plan = 5; a.tx.push({ date: '2026-12-02', cat: 'Rent', amount: 5, note: 'Dec, rent' }); const b = B.newMonth(a); assert.equal(b.cats[0].plan, 5); assert.equal(b.tx.length, 0);
   assert.equal(B.toCSV('2026-12', a, 'OMR'), 'date,category,note,amount,currency\n2026-12-02,Rent,"Dec, rent",0.005,OMR\n');
 });
+test('pace, rollover, quick add', () => {
+  assert.deepEqual(B.dayInfo('2026-12', '2026-12-10'), { days: 31, day: 10, left: 22 }); assert.equal(B.dayInfo('2026-11', '2026-12-10').left, 0); assert.equal(B.dayInfo('2027-01', '2026-12-10').day, 0);
+  const m = B.newMonth(); m.cats[1].plan = 100000; m.tx.push({ date: '2026-12-05', cat: 'Groceries', amount: 50000 });
+  const p = B.pace(B.summary(m), '2026-12', '2026-12-10'); assert.equal(p.projected, 155000); assert.equal(p.overBy, 55000); assert.equal(p.perDay, Math.floor(50000 / 22));
+  m.cats[1].roll = true; const n = B.rollMonth(m); assert.equal(n.cats[1].plan, 150000); assert.equal(n.cats[1].carried, 50000); assert.equal(n.cats[1].base, 100000); assert.equal(n.cats[0].plan, 0);
+  const n2 = B.rollMonth(n); assert.equal(n2.cats[1].plan, 250000, 'unspent keeps adding up'); 
+  assert.deepEqual(B.quick('12.5 groceries lulu', m.cats, 'OMR'), { amount: 12500, cat: 'Groceries', note: 'lulu' });
+  assert.deepEqual(B.quick('taxi 3', m.cats, 'OMR'), { amount: 3000, cat: null, note: 'taxi' }); assert.equal(B.quick('no number', m.cats, 'OMR'), null);
+  assert.equal(B.quick('rent 250', m.cats, 'OMR').cat, 'Rent');
+});
+test('statement import, auto category, bills, history', () => {
+  const csv = 'Date,Description,Amount\n05/12/2026,LULU HYPERMARKET SOHAR,-12.350\n06/12/2026,Salary,500.000\n2026-12-07,"TALABAT, ORDER",-4.200\n';
+  const rows = B.readStatement(csv, 'OMR'); assert.equal(rows.length, 2); assert.deepEqual(rows[0], { date: '2026-12-05', desc: 'LULU HYPERMARKET SOHAR', amount: 12350 });
+  const deb = B.readStatement('Txn Date;Narration;Debit;Credit\n01/12/26;OMANTEL BILL;9.000;\n02/12/26;REFUND;;5.000', 'OMR'); assert.equal(deb.length, 1); assert.equal(deb[0].date, '2026-12-01');
+  const cats = B.newMonth().cats; assert.equal(B.autoCat('LULU HYPERMARKET', {}, cats), 'Groceries'); assert.equal(B.autoCat('Omantel', {}, cats), 'Phone & internet'); assert.equal(B.autoCat('DUBAI MALL', {}, cats), null); assert.equal(B.autoCat('gym monthly', { gym: 'Fun' }, cats), 'Fun');
+  const m = B.newMonth(); m.tx.push({ date: '2026-12-01', cat: 'Rent', amount: 200000, bill: 'b1' });
+  const bl = B.bills([{ id: 'b1', name: 'Rent', amount: 200000, day: 1, cat: 'Rent' }, { id: 'b2', name: 'Internet', amount: 20000, day: 12, cat: 'Phone & internet' }, { id: 'b3', name: 'Gym', amount: 15000, day: 31 }], m, '2026-11', '2026-11-10');
+  assert.ok(bl[0].paid); assert.ok(bl[1].soon); assert.equal(bl[2].due, '2026-11-30'); assert.ok(!bl[2].late);
+  const h = B.history({ '2026-12': m }, '2026-12', 3); assert.deepEqual(h.map(x => x.key), ['2026-10', '2026-11', '2026-12']); assert.equal(h[2].spent, 200000);
+});
+test('pace treats bills as one-off', () => { const s = { spent: 210000, planned: 300000, leftToSpend: 90000 }; assert.equal(B.pace(s, '2026-12', '2026-12-10', 200000).projected, 231000); });

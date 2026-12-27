@@ -10,6 +10,13 @@ Plan your month and see where the money goes. Add your income, give each categor
 - Plan vs spent vs left for every category, with a bar that turns red when you go over
 - Totals: income, planned, not yet planned, spent, left to spend
 - 50/30/20 guide compared with your own plan (needs, wants, savings)
+- Safe amount to spend per day for the rest of the month, and where you will end at this pace (bills counted once)
+- Bills every month (rent, phone, school fees) with due day, late and due-soon marks, and one tap to mark paid
+- Quick add: type `12.5 groceries lulu` and it finds the category
+- Carry what is left in a category to next month (↻)
+- Spending donut by category and a 6-month income vs spending chart
+- Import a bank statement CSV: Lulu, Talabat, Omantel and others are matched to categories, plus your own keyword rules; repeated lines are skipped
+- Filter and search spending, and print the month
 - A new month starts with last month's income and plan; spending added for another date goes to that date's month
 - All amounts are stored as whole baisa, fils or cents, so totals never drift
 - CSV export of the month, JSON backup and restore; nothing leaves your browser
