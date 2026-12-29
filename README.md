@@ -1,6 +1,6 @@
 # Budget Planner
 
-Plan your month and see where the money goes. Add your income, give each category a budget, note your spending as it happens, and always know what is left. Made with Gulf currencies in mind (OMR, KWD and BHD use 3 decimals) and works with any of ten currencies.
+Plan your month and see where the money goes. Add your income, give each category a budget, note your spending as it happens, and always know what is left. Made with Gulf currencies in mind (RO, KWD and BHD use 3 decimals; the Omani rial shows as RO) and works with any of nine currencies.
 
 **Live demo:** https://itsmefaijas.github.io/budget-planner/
 

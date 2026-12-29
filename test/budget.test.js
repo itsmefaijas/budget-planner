@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const B = require('../budget.js');
 test('parse and format by currency', () => {
   assert.equal(B.parse('12.5', 'OMR'), 12500); assert.equal(B.parse('1,250.75', 'AED'), 125075); assert.equal(B.parse('0.1', 'USD'), 10); assert.ok(isNaN(B.parse('abc', 'USD'))); assert.ok(isNaN(B.parse('', 'USD')));
-  assert.equal(B.fmt(1234567, 'OMR'), '1,234.567 OMR'); assert.equal(B.fmt(-5, 'AED'), '-0.05 AED');
+  assert.equal(B.fmt(1234567, 'OMR'), '1,234.567 RO'); assert.equal(B.label('AED'), 'AED'); assert.ok(!B.CUR.INR); assert.equal(B.fmt(-5, 'AED'), '-0.05 AED');
   assert.equal(B.parse('0.1', 'USD') + B.parse('0.2', 'USD'), B.parse('0.3', 'USD'));
 });
 test('summary', () => {
@@ -18,7 +18,7 @@ test('rule, months, copy, csv', () => {
   assert.deepEqual(B.rule(1001), { needs: 501, wants: 300, savings: 200 });
   assert.equal(B.prevKey('2027-01'), '2026-12'); assert.equal(B.prevKey('2026-12'), '2026-11');
   const a = B.newMonth(); a.cats[0].plan = 5; a.tx.push({ date: '2026-12-02', cat: 'Rent', amount: 5, note: 'Dec, rent' }); const b = B.newMonth(a); assert.equal(b.cats[0].plan, 5); assert.equal(b.tx.length, 0);
-  assert.equal(B.toCSV('2026-12', a, 'OMR'), 'date,category,note,amount,currency\n2026-12-02,Rent,"Dec, rent",0.005,OMR\n');
+  assert.equal(B.toCSV('2026-12', a, 'OMR'), 'date,category,note,amount,currency\n2026-12-02,Rent,"Dec, rent",0.005,RO\n');
 });
 test('pace, rollover, quick add', () => {
   assert.deepEqual(B.dayInfo('2026-12', '2026-12-10'), { days: 31, day: 10, left: 22 }); assert.equal(B.dayInfo('2026-11', '2026-12-10').left, 0); assert.equal(B.dayInfo('2027-01', '2026-12-10').day, 0);

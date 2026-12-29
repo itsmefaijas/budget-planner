@@ -2,9 +2,10 @@
   'use strict';
   var B = window.Budget, $ = function (id) { return document.getElementById(id); }, KEY = 'budget-planner', GN = { needs: 'Need', wants: 'Want', savings: 'Saving' };
   var db = (function () { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } })() || { cur: 'OMR', months: {} };
+  if (!B.CUR.hasOwnProperty(db.cur)) db.cur = 'AED'; // currencies no longer offered (2 decimals) move to AED, amounts unchanged
   function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
   function now() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
-  Object.keys(B.CUR).forEach(function (c) { var o = document.createElement('option'); o.textContent = c; $('cur').appendChild(o); });
+  Object.keys(B.CUR).forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = B.label(c); $('cur').appendChild(o); });
   $('cur').value = db.cur; $('month').value = now(); $('txDate').value = new Date().toISOString().slice(0, 10);
   function key() { return $('month').value || now(); }
   db.bills = db.bills || []; db.rules = db.rules || {};
@@ -74,11 +75,11 @@
     var from = B.dp(db.cur), to = B.dp($('cur').value);
     function sc(v) { return to >= from ? v * Math.pow(10, to - from) : Math.round(v / Math.pow(10, from - to)); }
     db.bills.forEach(function (b) { b.amount = sc(b.amount); }); Object.keys(db.months).forEach(function (k) { var m = db.months[k]; m.income.forEach(function (x) { x.amount = sc(x.amount); }); m.cats.forEach(function (c) { c.plan = sc(c.plan); if (c.base != null) c.base = sc(c.base); if (c.carried) c.carried = sc(c.carried); }); m.tx.forEach(function (t) { t.amount = sc(t.amount); }); });
-    db.cur = $('cur').value; save(); render(); $('txMsg').textContent = 'Currency label changed to ' + db.cur + '. Amounts are not converted at an exchange rate.';
+    db.cur = $('cur').value; save(); render(); $('txMsg').textContent = 'Currency label changed to ' + B.label(db.cur) + '. Amounts are not converted at an exchange rate.';
   };
   function download(name, text, type) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
   $('csv').onclick = function () { download('budget-' + key() + '.csv', B.toCSV(key(), month(), db.cur), 'text/csv'); };
   $('json').onclick = function () { download('budget-backup.json', JSON.stringify(db), 'application/json'); };
-  $('restore').onchange = function () { var f = this.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { try { var d = JSON.parse(r.result); if (!d || typeof d.months !== 'object' || !B.CUR.hasOwnProperty(d.cur)) throw 0; Object.keys(d.months).forEach(function (k) { var m = d.months[k]; if (!/^\d{4}-\d\d$/.test(k) || !Array.isArray(m.cats) || !Array.isArray(m.tx) || !Array.isArray(m.income)) throw 0; }); db = d; db.bills = Array.isArray(db.bills) ? db.bills : []; db.rules = db.rules && typeof db.rules === 'object' ? db.rules : {}; save(); $('cur').value = db.cur; render(); $('bmsg').textContent = 'Backup restored.'; } catch (e) { $('bmsg').textContent = 'That file is not a budget backup.'; } }; r.readAsText(f); };
+  $('restore').onchange = function () { var f = this.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { try { var d = JSON.parse(r.result); if (!d || typeof d.months !== 'object' || typeof d.cur !== 'string') throw 0; if (!B.CUR.hasOwnProperty(d.cur)) d.cur = 'AED'; Object.keys(d.months).forEach(function (k) { var m = d.months[k]; if (!/^\d{4}-\d\d$/.test(k) || !Array.isArray(m.cats) || !Array.isArray(m.tx) || !Array.isArray(m.income)) throw 0; }); db = d; db.bills = Array.isArray(db.bills) ? db.bills : []; db.rules = db.rules && typeof db.rules === 'object' ? db.rules : {}; save(); $('cur').value = db.cur; render(); $('bmsg').textContent = 'Backup restored.'; } catch (e) { $('bmsg').textContent = 'That file is not a budget backup.'; } }; r.readAsText(f); };
   render();
 })();

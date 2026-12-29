@@ -4,8 +4,10 @@
   else root.Budget = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  var CUR = { OMR: 3, AED: 2, SAR: 2, QAR: 2, KWD: 3, BHD: 3, INR: 2, USD: 2, EUR: 2, GBP: 2 };
+  var CUR = { OMR: 3, AED: 2, SAR: 2, QAR: 2, KWD: 3, BHD: 3, USD: 2, EUR: 2, GBP: 2 };
   var DEFAULT_CATS = [['Rent', 'needs'], ['Groceries', 'needs'], ['Utilities', 'needs'], ['Transport', 'needs'], ['Phone & internet', 'needs'], ['Eating out', 'wants'], ['Shopping', 'wants'], ['Fun', 'wants'], ['Savings', 'savings'], ['Send home', 'savings']];
+  /** name shown for a currency: RO for the Omani rial */
+  function label(cur) { return cur === 'OMR' ? 'RO' : cur; }
   function dp(cur) { return CUR.hasOwnProperty(cur) ? CUR[cur] : 2; }
   /** "12.5" -> 12500 for OMR; returns NaN for bad input */
   function parse(str, cur) {
@@ -13,7 +15,7 @@
     var d = dp(cur), neg = s[0] === '-', p = s.replace('-', '').split('.'), frac = (p[1] || '').slice(0, d); while (frac.length < d) frac += '0';
     var v = parseInt(p[0] || '0', 10) * Math.pow(10, d) + parseInt(frac || '0', 10); return neg ? -v : v;
   }
-  function fmt(minor, cur) { var d = dp(cur), neg = minor < 0, a = Math.abs(minor), i = Math.floor(a / Math.pow(10, d)), f = String(a % Math.pow(10, d)); while (f.length < d) f = '0' + f; return (neg ? '-' : '') + String(i).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (d ? '.' + f : '') + ' ' + cur; }
+  function fmt(minor, cur) { var d = dp(cur), neg = minor < 0, a = Math.abs(minor), i = Math.floor(a / Math.pow(10, d)), f = String(a % Math.pow(10, d)); while (f.length < d) f = '0' + f; return (neg ? '-' : '') + String(i).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (d ? '.' + f : '') + ' ' + label(cur); }
   function newMonth(prev) { return { income: prev ? prev.income.map(function (x) { return { name: x.name, amount: x.amount }; }) : [], cats: prev ? prev.cats.map(function (c) { return { name: c.name, group: c.group, plan: c.plan }; }) : DEFAULT_CATS.map(function (c) { return { name: c[0], group: c[1], plan: 0 }; }), tx: [] }; }
   function summary(m) {
     var income = m.income.reduce(function (s, x) { return s + x.amount; }, 0), byCat = {};
@@ -26,7 +28,7 @@
   /** 50/30/20 guide for an income */
   function rule(income) { return { needs: Math.round(income * 0.5), wants: Math.round(income * 0.3), savings: income - Math.round(income * 0.5) - Math.round(income * 0.3) }; }
   function prevKey(key) { var y = +key.slice(0, 4), mo = +key.slice(5, 7) - 1; if (mo === 0) { y--; mo = 12; } return y + '-' + ('0' + mo).slice(-2); }
-  function toCSV(key, m, cur) { var rows = [['date', 'category', 'note', 'amount', 'currency']]; m.tx.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (t) { rows.push([t.date, t.cat, t.note || '', fmt(t.amount, cur).replace(/,/g, '').split(' ')[0], cur]); }); return rows.map(function (r) { return r.map(function (v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\n') + '\n'; }
+  function toCSV(key, m, cur) { var rows = [['date', 'category', 'note', 'amount', 'currency']]; m.tx.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (t) { rows.push([t.date, t.cat, t.note || '', fmt(t.amount, cur).replace(/,/g, '').split(' ')[0], label(cur)]); }); return rows.map(function (r) { return r.map(function (v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\n') + '\n'; }
   function daysIn(key) { return new Date(Date.UTC(+key.slice(0, 4), +key.slice(5, 7), 0)).getUTCDate(); }
   /** where today sits in the month: past months are full, future months not started */
   function dayInfo(key, today) { var n = daysIn(key), tk = today.slice(0, 7), day = tk > key ? n : tk < key ? 0 : +today.slice(8, 10); return { days: n, day: day, left: Math.max(0, n - day + (tk === key ? 1 : 0)) }; }
@@ -51,5 +53,5 @@
   function addDay(d, k) { var t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + k); return t.toISOString().slice(0, 10); }
   /** last n months: income, planned, spent */
   function history(months, key, n) { var out = [], k = key; for (var i = 0; i < n; i++) { var m = months[k]; if (m) { var s = summary(m); out.unshift({ key: k, income: s.income, planned: s.planned, spent: s.spent }); } else out.unshift({ key: k, income: 0, planned: 0, spent: 0 }); k = prevKey(k); } return out; }
-  return { daysIn: daysIn, dayInfo: dayInfo, pace: pace, rollMonth: rollMonth, quick: quick, autoCat: autoCat, csvRows: csvRows, readStatement: readStatement, bills: bills, history: history, CUR: CUR, DEFAULT_CATS: DEFAULT_CATS, dp: dp, parse: parse, fmt: fmt, newMonth: newMonth, summary: summary, rule: rule, prevKey: prevKey, toCSV: toCSV };
+  return { daysIn: daysIn, dayInfo: dayInfo, pace: pace, rollMonth: rollMonth, quick: quick, autoCat: autoCat, csvRows: csvRows, readStatement: readStatement, bills: bills, history: history, label: label, CUR: CUR, DEFAULT_CATS: DEFAULT_CATS, dp: dp, parse: parse, fmt: fmt, newMonth: newMonth, summary: summary, rule: rule, prevKey: prevKey, toCSV: toCSV };
 });
